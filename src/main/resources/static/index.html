@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course CRUD Management System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6fa5);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #00b4db, #0083b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            border: 1px solid #e1e8ed;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #4a6fa5;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4a6fa5;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #4a6fa5, #3a5f8a);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(to right, #3a5f8a, #2c4a75);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(74, 111, 165, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(to right, #c0392b, #a93226);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(to right, #27ae60, #219653);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-info {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: linear-gradient(to right, #2980b9, #1c6ca1);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(52, 152, 219, 0.3);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .course-list {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .course-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .course-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .course-list::-webkit-scrollbar-thumb {
+            background: #4a6fa5;
+            border-radius: 4px;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #4a6fa5;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .course-code {
+            background: #4a6fa5;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .course-title {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+
+        .course-description {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .course-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #5d6d7e;
+            font-size: 14px;
+        }
+
+        .meta-item i {
+            color: #4a6fa5;
+        }
+
+        .course-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            min-width: auto;
+            flex: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 2px;
+        }
+
+        .badge-level {
+            background: #e8f4fc;
+            color: #2980b9;
+        }
+
+        .badge-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success {
+            background: linear-gradient(to right, #d4edda, #c3e6cb);
+            color: #155724;
+            border-left: 5px solid #28a745;
+        }
+
+        .error {
+            background: linear-gradient(to right, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border-left: 5px solid #dc3545;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            background: #f8f9fa url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%234a6fa5" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>') no-repeat right 15px center;
+            padding-right: 50px;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        footer a {
+            color: #4a6fa5;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        footer a:hover {
+            color: #3498db;
+            text-decoration: underline;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #4a6fa5;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-section {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            button {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🎓 Course CRUD Management System</h1>
+        <div class="subtitle">Spring Boot Application with REST API & H2 Database</div>
+    </header>
+
+    <div class="content">
+        <!-- Form Section -->
+        <div>
+            <div class="card">
+                <h2>📝 Course Information</h2>
+                <div id="message" class="message"></div>
+
+                <form id="courseForm">
+                    <input type="hidden" id="courseId">
+
+                    <div class="form-group">
+                        <label for="courseCode">Course Code *</label>
+                        <input type="text" id="courseCode" placeholder="e.g., CS101, MATH201">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="title">Course Title *</label>
+                        <input type="text" id="title" placeholder="Enter course title">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" placeholder="Enter course description..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="instructor">Instructor *</label>
+                        <input type="text" id="instructor" placeholder="Enter instructor name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">Duration (weeks) *</label>
+                        <input type="number" id="duration" placeholder="e.g., 12">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Price (₹) *</label>
+                        <input type="number" id="price" step="0.01" placeholder="Enter course price">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category">
+                            <option value="">Select Category</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Business">Business</option>
+                            <option value="Science">Science</option>
+                            <option value="Arts">Arts</option>
+                            <option value="Language">Language</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="level">Level</label>
+                        <select id="level">
+                            <option value="">Select Level</option>
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rating">Rating (1-5)</label>
+                        <input type="number" id="rating" min="1" max="5" step="0.1" placeholder="e.g., 4.5">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="isActive">Status</label>
+                        <select id="isActive">
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-primary" onclick="saveCourse()">
+                            <span>💾</span> Save Course
+                        </button>
+                        <button type="button" id="updateBtn" class="btn-success" onclick="updateCourse()" style="display: none;">
+                            <span>🔄</span> Update Course
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="clearForm()">
+                            <span>🗑️</span> Clear Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>📊 Statistics</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalCourses">0</div>
+                        <div class="stat-label">Total Courses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="activeCourses">0</div>
+                        <div class="stat-label">Active Courses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgRating">0.0</div>
+                        <div class="stat-label">Avg Rating</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- List Section -->
+        <div>
+            <div class="card">
+                <h2>📚 Course Catalog</h2>
+
+                <div class="filter-section">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="🔍 Search courses..." onkeyup="searchCourses()">
+                    </div>
+                    <button class="btn-info" onclick="loadCourses()">
+                        <span>📋</span> Refresh
+                    </button>
+                    <button class="btn-danger" onclick="deleteAllCourses()">
+                        <span>🗑️</span> Delete All
+                    </button>
+                </div>
+
+                <div id="loading" class="loading">Loading courses</div>
+
+                <div class="course-list" id="courseList">
+                    <!-- Courses will be loaded here dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>🚀 Spring Boot CRUD Application | REST API | H2 In-Memory Database | Port: 8080</p>
+        <p>🔗 H2 Console: <a href="http://localhost:8080/h2-console" target="_blank">http://localhost:8080/h2-console</a> |
+            JDBC URL: jdbc:h2:mem:testdb | Username: sa | Password: (blank)</p>
+        <p>👨‍💻 Created with ❤️ using Spring Boot 4.0.1 & Java 25</p>
+    </footer>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:8080/api/courses';
+    let allCourses = [];
+
+    // Load courses when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        loadCourses();
+    });
+
+    function showMessage(text, type = 'success') {
+        const messageDiv = document.getElementById('message');
+        messageDiv.textContent = text;
+        messageDiv.className = `message ${type}`;
+        messageDiv.style.display = 'block';
+
+        setTimeout(() => {
+            messageDiv.style.display = 'none';
+        }, 3000);
+    }
+
+    function clearForm() {
+        document.getElementById('courseForm').reset();
+        document.getElementById('courseId').value = '';
+        document.getElementById('updateBtn').style.display = 'none';
+        showMessage('Form cleared successfully!', 'success');
+    }
+
+    async function loadCourses() {
+        const loading = document.getElementById('loading');
+        const courseList = document.getElementById('courseList');
+
+        loading.style.display = 'block';
+        courseList.innerHTML = '';
+
+        try {
+            const response = await fetch(API_URL);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+            allCourses = await response.json();
+            renderCourses(allCourses);
+            updateStatistics();
+            showMessage(`Successfully loaded ${allCourses.length} course(s)`, 'success');
+        } catch (error) {
+            courseList.innerHTML = `
+                <div class="message error">
+                    ❌ Error loading courses: ${error.message}
+                    <br><small>Make sure the Spring Boot backend is running on port 8080</small>
+                </div>
+            `;
+            showMessage('Error loading courses: ' + error.message, 'error');
+        } finally {
+            loading.style.display = 'none';
+        }
+    }
+
+    function renderCourses(courses) {
+        const courseList = document.getElementById('courseList');
+
+        if (courses.length === 0) {
+            courseList.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: #666;">
+                    📭 No courses found. Create your first course!
+                </div>
+            `;
+            return;
+        }
+
+        courseList.innerHTML = courses.map(course => `
+            <div class="course-card" id="course-${course.id}">
+                <div class="course-header">
+                    <span class="course-code">${course.courseCode || 'N/A'}</span>
+                    <span class="badge ${course.isActive ? 'badge-active' : 'badge-inactive'}">
+                        ${course.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                </div>
+
+                <h3 class="course-title">${course.title}</h3>
+                <p class="course-description">${course.description || 'No description available'}</p>
+
+                <div class="course-meta">
+                    <div class="meta-item">
+                        <span>👨‍🏫</span> ${course.instructor}
+                    </div>
+                    <div class="meta-item">
+                        <span>⏱️</span> ${course.duration || 0} weeks
+                    </div>
+                    <div class="meta-item">
+                        <span>💰</span> ₹${course.price?.toFixed(2) || '0.00'}
+                    </div>
+                    <div class="meta-item">
+                        <span>📚</span> ${course.category || 'Uncategorized'}
+                    </div>
+                    ${course.level ? `
+                    <div class="meta-item">
+                        <span>📊</span> <span class="badge badge-level">${course.level}</span>
+                    </div>
+                    ` : ''}
+                    ${course.rating ? `
+                    <div class="meta-item">
+                        <span>⭐</span> ${course.rating}/5
+                    </div>
+                    ` : ''}
+                </div>
+
+                <div class="course-actions">
+                    <button class="btn-primary action-btn" onclick="editCourse(${course.id})">
+                        <span>✏️</span> Edit
+                    </button>
+                    <button class="btn-danger action-btn" onclick="deleteCourse(${course.id})">
+                        <span>🗑️</span> Delete
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function updateStatistics() {
+        const totalCourses = allCourses.length;
+        const activeCourses = allCourses.filter(c => c.isActive).length;
+        const ratings = allCourses.filter(c => c.rating).map(c => c.rating);
+        const avgRating = ratings.length > 0
+            ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1)
+            : '0.0';
+
+        document.getElementById('totalCourses').textContent = totalCourses;
+        document.getElementById('activeCourses').textContent = activeCourses;
+        document.getElementById('avgRating').textContent = avgRating;
+    }
+
+    async function saveCourse() {
+        const course = {
+            courseCode: document.getElementById('courseCode').value,
+            title: document.getElementById('title').value,
+            description: document.getElementById('description').value,
+            instructor: document.getElementById('instructor').value,
+            duration: parseInt(document.getElementById('duration').value) || 0,
+            price: parseFloat(document.getElementById('price').value) || 0,
+            category: document.getElementById('category').value,
+            level: document.getElementById('level').value,
+            rating: document.getElementById('rating').value ? parseFloat(document.getElementById('rating').value) : null,
+            isActive: document.getElementById('isActive').value === 'true'
+        };
+
+        // Validation
+        const requiredFields = ['courseCode', 'title', 'instructor', 'duration', 'price'];
+        const missingFields = requiredFields.filter(field => !course[field]);
+
+        if (missingFields.length > 0) {
+            showMessage(`Please fill all required fields: ${missingFields.join(', ')}`, 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(course)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || 'Failed to save course');
+            }
+
+            const savedCourse = await response.json();
+            showMessage(`✅ Course "${savedCourse.title}" created successfully!`, 'success');
+            clearForm();
+            loadCourses();
+        } catch (error) {
+            showMessage(`❌ Error: ${error.message}`, 'error');
+        }
+    }
+
+    async function editCourse(id) {
+        try {
+            const response = await fetch(`${API_URL}/${id}`);
+            if (!response.ok) throw new Error('Failed to fetch course');
+
+            const course = await response.json();
+
+            // Fill form with course data
+            document.getElementById('courseId').value = course.id;
+            document.getElementById('courseCode').value = course.courseCode || '';
+            document.getElementById('title').value = course.title;
+            document.getElementById('description').value = course.description || '';
+            document.getElementById('instructor').value = course.instructor || '';
+            document.getElementById('duration').value = course.duration || '';
+            document.getElementById('price').value = course.price || '';
+            document.getElementById('category').value = course.category || '';
+            document.getElementById('level').value = course.level || '';
+            document.getElementById('rating').value = course.rating || '';
+            document.getElementById('isActive').value = course.isActive ? 'true' : 'false';
+
+            // Show update button, hide save button
+            document.getElementById('updateBtn').style.display = 'block';
+
+            // Scroll to form
+            document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+
+            showMessage(`✏️ Editing course: ${course.title}`, 'success');
+        } catch (error) {
+            showMessage('Error loading course: ' + error.message, 'error');
+        }
+    }
+
+    async function updateCourse() {
+        const id = document.getElementById('courseId').value;
+        if (!id) {
+            showMessage('No course selected for update', 'error');
+            return;
+        }
+
+        const course = {
+            courseCode: document.getElementById('courseCode').value,
+            title: document.getElementById('title').value,
+            description: document.getElementById('description').value,
+            instructor: document.getElementById('instructor').value,
+            duration: parseInt(document.getElementById('duration').value) || 0,
+            price: parseFloat(document.getElementById('price').value) || 0,
+            category: document.getElementById('category').value,
+            level: document.getElementById('level').value,
+            rating: document.getElementById('rating').value ? parseFloat(document.getElementById('rating').value) : null,
+            isActive: document.getElementById('isActive').value === 'true'
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(course)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText || 'Failed to update course');
+            }
+
+            const updatedCourse = await response.json();
+            showMessage(`✅ Course "${updatedCourse.title}" updated successfully!`, 'success');
+            clearForm();
+            loadCourses();
+        } catch (error) {
+            showMessage(`❌ Error: ${error.message}`, 'error');
+        }
+    }
+
+    async function deleteCourse(id) {
+        if (!confirm('Are you sure you want to delete this course?')) return;
+
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (!response.ok) throw new Error('Failed to delete course');
+
+            showMessage('✅ Course deleted successfully!', 'success');
+            loadCourses();
+        } catch (error) {
+            showMessage('Error deleting course: ' + error.message, 'error');
+        }
+    }
+
+    async function deleteAllCourses() {
+        if (!confirm('⚠️ Are you sure you want to delete ALL courses? This action cannot be undone!')) return;
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'DELETE'
+            });
+
+            if (!response.ok) throw new Error('Failed to delete all courses');
+
+            showMessage('✅ All courses deleted successfully!', 'success');
+            loadCourses();
+        } catch (error) {
+            showMessage('Error deleting all courses: ' + error.message, 'error');
+        }
+    }
+
+    function searchCourses() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+
+        if (!searchTerm) {
+            renderCourses(allCourses);
+            return;
+        }
+
+        const filteredCourses = allCourses.filter(course =>
+            course.title?.toLowerCase().includes(searchTerm) ||
+            course.courseCode?.toLowerCase().includes(searchTerm) ||
+            course.description?.toLowerCase().includes(searchTerm) ||
+            course.instructor?.toLowerCase().includes(searchTerm) ||
+            course.category?.toLowerCase().includes(searchTerm)
+        );
+
+        renderCourses(filteredCourses);
+    }
+</script>
+</body>
+</html>
